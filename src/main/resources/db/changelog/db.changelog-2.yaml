@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-table-departure
+      author: tammy-xu
+      changes:
+        - createTable:
+            tableName: departure_details
+            columns:
+              - column:
+                  name: id
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: departure_pkey
+              - column:
+                  name: route
+                  type: VARCHAR
+                  constraints:
+                    nullable: false
+              - column:
+                  name: time
+                  type: TIME
+                  constraints:
+                    nullable: false
+              - column:
+                  name: current_alert
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
