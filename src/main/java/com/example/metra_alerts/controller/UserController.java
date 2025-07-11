@@ -24,8 +24,11 @@ public class UserController {
 
     @GetMapping("/users")
     public ResponseEntity<List<UserDto>> getAllUsers() {
-        List<UserDto> list = new ArrayList<UserDto>();
-        return new ResponseEntity<List<UserDto>>(list, HttpStatus.OK);
+        UserDto dto = UserDto.builder()
+                .id(12)
+                .phoneNumber("3121231234")
+                .build();
+        return new ResponseEntity<List<UserDto>>(List.of(dto), HttpStatus.OK);
     }
 
     @GetMapping("/users/{id}")
