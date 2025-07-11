@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: metra-alerts
+  datasource:
+    url: jdbc:postgresql://localhost:5433/metra_alerts
+    username: dev
+    password: dev
+#    driverClassName: org.postgresql.Driver
