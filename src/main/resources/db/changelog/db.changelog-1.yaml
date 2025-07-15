@@ -9,6 +9,7 @@ databaseChangeLog:
               - column:
                   name: id
                   type: INTEGER
+                  autoIncrement: true # is this the only way to let db set pkey?
                   constraints:
                     nullable: false
                     primaryKey: true

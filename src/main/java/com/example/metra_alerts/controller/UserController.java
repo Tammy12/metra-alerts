@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.sql.Time;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -61,6 +62,8 @@ public class UserController {
     @PostMapping("/users/{id}/departures")
     public ResponseEntity<DepartureDto> createNewDeparture(@PathVariable Integer id, @RequestBody DepartureDto departureDto) {
         departureDto.setId(null);
+
+
         return new ResponseEntity<>(departureDto, HttpStatus.OK);
     }
 
@@ -69,7 +72,8 @@ public class UserController {
         DepartureDto dto = DepartureDto.builder()
                 .id(122)
                 .route(Route.UPN)
-                .time(Time.valueOf(LocalTime.now()))
+                .time(LocalTime.NOON)
+                .timeZone(ZoneId.of("America/Chicago"))
                 .build();
         return new ResponseEntity<>(List.of(dto), HttpStatus.OK);
     }
@@ -79,7 +83,8 @@ public class UserController {
         DepartureDto dto = DepartureDto.builder()
                 .id(departureId)
                 .route(Route.UPN)
-                .time(Time.valueOf(LocalTime.MIDNIGHT))
+                .time(LocalTime.MIDNIGHT)
+                .timeZone(ZoneId.of("America/Chicago"))
                 .build();
         return new ResponseEntity<>(dto, HttpStatus.OK);
     }

@@ -9,6 +9,7 @@ databaseChangeLog:
               - column:
                   name: id
                   type: INTEGER
+                  autoIncrement: true
                   constraints:
                     nullable: false
                     primaryKey: true
@@ -21,6 +22,11 @@ databaseChangeLog:
               - column:
                   name: time
                   type: TIME
+                  constraints:
+                    nullable: false
+              - column:
+                  name: time_zone
+                  type: VARCHAR
                   constraints:
                     nullable: false
               - column:
