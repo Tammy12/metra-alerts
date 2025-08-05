@@ -16,6 +16,6 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
-    @Column(name = "phone_number")
+    @Column(name = "phone_number") // should i be doing the @notblank, @pattern here too?
     private String phoneNumber; // https://github.com/google/libphonenumber
 }

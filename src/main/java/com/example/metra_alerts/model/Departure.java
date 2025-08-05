@@ -15,10 +15,12 @@ import java.time.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder(toBuilder = true)
-public class Departure {
+public class Departure { // should these have the same validation as dto? (notnull, etc)
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
+    @Column(name = "user_id")
+    private Integer userId;
     private Route route;
     private LocalTime time;
     @Column(name = "time_zone")

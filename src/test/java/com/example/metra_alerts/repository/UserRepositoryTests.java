@@ -1,10 +1,13 @@
 package com.example.metra_alerts.repository;
 
+import com.example.metra_alerts.model.Departure;
+import com.example.metra_alerts.model.Route;
 import com.example.metra_alerts.model.User;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import java.time.LocalTime;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -13,6 +16,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class UserRepositoryTests {
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private DepartureRepository departureRepository;
 
     @Test
     public void testSave() {
@@ -28,5 +33,86 @@ public class UserRepositoryTests {
         Optional<User> found = userRepository.findById(newUser.getId());
         assertThat(found).isPresent();
         assertThat(found.get()).isEqualTo(user);
+    }
+
+    @Test
+    public void testSave_idAlreadyExists() {
+        // arrange
+        User user = User.builder()
+                .phoneNumber("6301231234")
+                .build();
+        User savedUser = userRepository.save(user);
+
+        Optional<User> found = userRepository.findById(savedUser.getId());
+        assertThat(found).isPresent();
+
+        User updatedUserInfo = User.builder()
+                .id(savedUser.getId())
+                .phoneNumber("6121231234")
+                .build();
+
+        // act
+        userRepository.save(updatedUserInfo);
+
+        // assert
+        Optional<User> result = userRepository.findById(savedUser.getId());
+        assertThat(result).isPresent();
+        assertThat(result.get().getPhoneNumber()).isEqualTo("6121231234");
+    }
+
+    @Test
+    public void testDeleteById() {
+        // arrange
+        User user = User.builder()
+                .phoneNumber("3121234567")
+                .build();
+        User newUser = userRepository.save(user);
+
+        // act
+        userRepository.deleteById(newUser.getId());
+
+        // assert
+        Optional<User> found = userRepository.findById(newUser.getId());
+        assertThat(found).isNotPresent();
+    }
+
+    @Test
+    public void testDeleteById_cascadingDelete() {
+        // arrange
+        User user = User.builder()
+                .phoneNumber("6301231234")
+                .build();
+        User newUser = userRepository.save(user);
+        Departure departure1 = Departure.builder()
+                .route(Route.BNSF)
+                .userId(newUser.getId())
+                .time(LocalTime.NOON)
+                .timeZone("America/Phoenix")
+                .currentAlert(false)
+                .build();
+        Departure departure2 = Departure.builder()
+                .userId(newUser.getId())
+                .route(Route.UPN)
+                .time(LocalTime.MIDNIGHT)
+                .timeZone("America/Chicago")
+                .currentAlert(false)
+                .build();
+        departure1 = departureRepository.save(departure1);
+        departure2 = departureRepository.save(departure2);
+
+        Optional<Departure> found1 = departureRepository.findById(departure1.getId());
+        Optional<Departure> found2 = departureRepository.findById(departure2.getId());
+
+        assertThat(found1).isPresent();
+        assertThat(found2).isPresent();
+
+        // act
+        userRepository.deleteById(newUser.getId());
+
+        // assert
+        Optional<Departure> result1 = departureRepository.findById(departure1.getId());
+        Optional<Departure> result2 = departureRepository.findById(departure2.getId());
+        assertThat(result1).isNotPresent();
+        assertThat(result2).isNotPresent();
     }
 }
