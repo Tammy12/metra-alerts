@@ -4,6 +4,7 @@ databaseChangeLog:
       author: tammy-xu
       changes:
         - createTable:
+            # COMMENT: same thing, table name should match entity unless you have tech debt accumulated
             tableName: departure_details
             columns:
               - column:
@@ -39,7 +40,7 @@ databaseChangeLog:
                   constraints:
                     nullable: false
               - column:
-                  name: current_alert
+                  name: alerted
                   type: BOOLEAN
                   constraints:
                     nullable: false

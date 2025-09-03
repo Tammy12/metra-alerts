@@ -1,5 +1,8 @@
 package com.example.metra_alerts.controller;
 
+import com.example.metra_alerts.dto.DepartureDto;
+import com.example.metra_alerts.dto.PhoneNumberDto;
+import com.example.metra_alerts.dto.UserDto;
 import com.example.metra_alerts.exception.UserNotFoundException;
 import com.example.metra_alerts.model.*;
 //import org.apache.commons.lang3.RandomUtils; // comment: why doesn't this work?
@@ -38,7 +41,7 @@ public class UserControllerTests {
     public void testCreateNewUser() {
         // arrange
         UserDto dto = UserDto.builder()
-                .phoneNumber("3121231234")
+                .phoneNumber("+13121231234")
                 .build();
         UserDto createdDto = dto.toBuilder().id(13).build();
         when(userService.createNewUser(dto)).thenReturn(createdDto);
@@ -50,6 +53,21 @@ public class UserControllerTests {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isEqualTo(createdDto);
         verify(userService).createNewUser(dto);
+    }
+
+    @Test
+    public void testCreateNewUser_invalidPhoneNumber_statusBadRequest() {
+        // arrange
+        UserDto dto = UserDto.builder()
+                .phoneNumber("6301231234")
+                .build();
+
+        // act
+        ResponseEntity<UserDto> response = testRestTemplate.postForEntity("/users", dto, UserDto.class);
+
+        // assert
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        verify(userService, never()).createNewUser(any());
     }
 
     @Test
@@ -133,7 +151,9 @@ public class UserControllerTests {
         when(userService.updatePhoneNumber(userId, phone)).thenReturn(expected);
 
         // act
+
         URI url = UriComponentsBuilder.fromPath("/users/{id}/phone-number").build(Map.of("id", userId));
+        // COMMENT: because the rest template is annoying.
 //        ResponseEntity<UserDto> response = testRestTemplate.patchForObject(url, phone, UserDto.class); // why doesn't this work?
         HttpEntity<PhoneNumberDto> entity = new HttpEntity<>(phone);
         ResponseEntity<UserDto> response = testRestTemplate.exchange(url, HttpMethod.PATCH, entity, UserDto.class);
@@ -188,18 +208,18 @@ public class UserControllerTests {
         // arrange
         Integer userId = 14;
         Integer departureId = 144;
-        Map dto = Map.of(
+        // COMMENT: always add type parameters to Map and stuff like that.
+        // This makes it look like java from the early 2000s
+        Map<String, Object> dto = Map.of(
                 "id", 177,
                 "route", "UPN",
                 "time", "06:55",
-                "timeZone", "America/Chicago",
-                "currentAlert", false
+                "timeZone", "America/Chicago"
         );
         DepartureDto departureDto = DepartureDto.builder()
                 .route(Route.UPN)
                 .time(LocalTime.of(6, 55))
                 .timeZone(ZoneId.of("America/Chicago"))
-                .currentAlert(false)
                 .build();
         when(userService.createNewDeparture(userId, departureDto))
                 .thenReturn(departureDto.toBuilder().id(departureId).build());
@@ -218,17 +238,15 @@ public class UserControllerTests {
     public void testCreateNewDeparture_userNotFound_statusNotFound() {
         // arrange
         Integer userId = 13;
-        Map requestBody = Map.of(
+        Map<String, Object> requestBody = Map.of(
                 "route", "BNSF",
                 "time", "22:59",
-                "timeZone", "America/Chicago",
-                "currentAlert", false
+                "timeZone", "America/Chicago"
         );
         DepartureDto departureDto = DepartureDto.builder()
                 .route(Route.BNSF)
                 .time(LocalTime.of(22, 59))
                 .timeZone(ZoneId.of("America/Chicago"))
-                .currentAlert(false)
                 .build();
         when(userService.createNewDeparture(userId, departureDto)).thenThrow(new UserNotFoundException());
 
@@ -246,12 +264,11 @@ public class UserControllerTests {
         // arrange
         Integer userId = 12;
         Integer departureId = 122;
-        Map obj = Map.of(
+        Map<String, Object> obj = Map.of(
                 "id", departureId,
                 "route", "UPN",
                 "time", "02:35",
-                "timeZone", "Americas/Chicaga",
-                "currentAlert", false
+                "timeZone", "Americas/Chicaga"
         );
 
         // act
@@ -267,11 +284,10 @@ public class UserControllerTests {
     public void testCreateNewDeparture_invalidRoute_statusBadRequest() {
         // arrange
         Integer userId = 17;
-        Map requestBody = Map.of(
+        Map<String, Object> requestBody = Map.of(
                 "route", "BNSFS",
                 "time", "12:12",
-                "timeZone", "America/Chicago",
-                "currentAlert", false
+                "timeZone", "America/Chicago"
         );
 
         // act
@@ -289,8 +305,7 @@ public class UserControllerTests {
         Integer userId = 14;
         Map<String, Object> requestBody = Map.of(
                 "route", "BNSF",
-                "timeZone", "America/Chicago",
-                "currentAlert", false
+                "timeZone", "America/Chicago"
         );
 
 //        MappingJackson2HttpMessageConverter messageConverter = (MappingJackson2HttpMessageConverter) testRestTemplate.getRestTemplate()
@@ -323,13 +338,13 @@ public class UserControllerTests {
         Map<String, Object> dto = Map.of(
                 "route", "UPN",
                 "time", "9:15",
-                "timeZone", "America/Chicago",
-                "currentAlert", false
+                "timeZone", "America/Chicago"
         );
 
         // act
         URI url = UriComponentsBuilder.fromPath("/users/{id}/departures").build(Map.of("id", userId));
         ResponseEntity<DepartureDto> response = testRestTemplate.postForEntity(url, dto, DepartureDto.class);
+        System.out.println(response.getBody());
 
         // assert
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
@@ -356,6 +371,21 @@ public class UserControllerTests {
         // assert
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isEqualTo(List.of(dto));
+        verify(userService).getAllDeparturesWithUserId(userId);
+    }
+
+    @Test
+    public void testGetAllDepartures_userIdNotFound_statusBadRequest() {
+        // arrange
+        Integer userId = 13;
+        when(userService.getAllDeparturesWithUserId(userId)).thenThrow(UserNotFoundException.class);
+
+        // act
+        URI url = UriComponentsBuilder.fromPath("/users/{id}/departures").build(Map.of("id", userId));
+        ResponseEntity<?> response = testRestTemplate.exchange(url, HttpMethod.GET, null, String.class);
+
+        // assert
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         verify(userService).getAllDeparturesWithUserId(userId);
     }
 

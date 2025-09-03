@@ -88,14 +88,14 @@ public class UserRepositoryTests {
                 .userId(newUser.getId())
                 .time(LocalTime.NOON)
                 .timeZone("America/Phoenix")
-                .currentAlert(false)
+                .alerted(false)
                 .build();
         Departure departure2 = Departure.builder()
                 .userId(newUser.getId())
                 .route(Route.UPN)
                 .time(LocalTime.MIDNIGHT)
                 .timeZone("America/Chicago")
-                .currentAlert(false)
+                .alerted(false)
                 .build();
         departure1 = departureRepository.save(departure1);
         departure2 = departureRepository.save(departure2);

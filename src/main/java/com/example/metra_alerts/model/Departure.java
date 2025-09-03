@@ -6,7 +6,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.sql.Time;
 import java.time.*;
 
 @Entity
@@ -15,6 +14,7 @@ import java.time.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder(toBuilder = true)
+// COMMENT: I wouldn't put validation on the entity
 public class Departure { // should these have the same validation as dto? (notnull, etc)
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -25,6 +25,5 @@ public class Departure { // should these have the same validation as dto? (notnu
     private LocalTime time;
     @Column(name = "time_zone")
     private String timeZone;
-    @Column(name = "current_alert")
-    private Boolean currentAlert;
+    private Boolean alerted;
 }

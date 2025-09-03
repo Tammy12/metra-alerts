@@ -1,5 +1,8 @@
 package com.example.metra_alerts.service;
 
+import com.example.metra_alerts.dto.DepartureDto;
+import com.example.metra_alerts.dto.PhoneNumberDto;
+import com.example.metra_alerts.dto.UserDto;
 import com.example.metra_alerts.exception.UserNotFoundException;
 import com.example.metra_alerts.model.*;
 import com.example.metra_alerts.repository.DepartureRepository;
@@ -23,23 +26,23 @@ public class UserService {
     private DepartureTranslator departureTranslator;
 
     public UserDto createNewUser(UserDto userDto) {
-        User entityToCreate = userTranslator.DtoToEntity(userDto);
+        User entityToCreate = userTranslator.dtoToEntity(userDto);
         User createdEntity = userRepository.save(entityToCreate);
-        return userTranslator.EntityToDto(createdEntity);
+        return userTranslator.entityToDto(createdEntity);
     }
 
     public List<UserDto> getAllUsers() {
         List<User> users = userRepository.findAll();
         List<UserDto> dtos = new ArrayList<>();
         for (User user : users) {
-            dtos.add(userTranslator.EntityToDto(user));
+            dtos.add(userTranslator.entityToDto(user));
         }
         return dtos;
     }
 
     public Optional<UserDto> getUserById(Integer id) {
         return userRepository.findById(id)
-                .map(user -> userTranslator.EntityToDto(user));
+                .map(user -> userTranslator.entityToDto(user));
     }
 
     public void deleteUser(Integer id) {
@@ -49,6 +52,12 @@ public class UserService {
     // Phone number service
 
     public UserDto updatePhoneNumber(Integer userId, PhoneNumberDto phoneNumber) throws UserNotFoundException {
+        // COMMENT: you can do this instead if you want
+//        return userRepository.findById(userId)
+//                .map(user -> user.toBuilder().phoneNumber(phoneNumber.getPhoneNumber()).build())
+//                .map(userRepository::save)
+//                .map(userTranslator::entityToDto)
+//                .orElseThrow(UserNotFoundException::new);
         Optional<User> found = userRepository.findById(userId);
         if (found.isEmpty()) {
             throw new UserNotFoundException();
@@ -56,7 +65,7 @@ public class UserService {
             User user = found.get();
             user.setPhoneNumber(phoneNumber.getPhoneNumber());
             User updatedUser = userRepository.save(user);
-            return userTranslator.EntityToDto(updatedUser);
+            return userTranslator.entityToDto(updatedUser);
         }
     }
 
@@ -66,30 +75,37 @@ public class UserService {
         Optional<User> found = userRepository.findById(userId);
 
         if (found.isEmpty()) {
+            // COMMENT: because it's a subclass of RuntimeException
             throw new UserNotFoundException(); // why does this not have to be in signature?
         } else {
-            Departure departure = departureTranslator.DtoToEntity(departureDto)
+            Departure departure = departureTranslator.dtoToEntity(departureDto)
                     .toBuilder()
                     .userId(userId)
+                    .alerted(false)
                     .build();
             departure.setTime(departure.getTime().truncatedTo(ChronoUnit.MINUTES));
             Departure newDeparture = departureRepository.save(departure);
-            return departureTranslator.EntityToDto(newDeparture);
+            return departureTranslator.entityToDto(newDeparture);
         }
     }
 
-    public List<DepartureDto> getAllDeparturesWithUserId(Integer userId) {
+    public List<DepartureDto> getAllDeparturesWithUserId(Integer userId) throws UserNotFoundException {
+        // COMMENT: should we check for the user to exist here?
+        if (userRepository.findById(userId).isEmpty()) {
+            throw new UserNotFoundException();
+        }
+
         List<Departure> departures = departureRepository.findAllByUserId(userId);
         List<DepartureDto> results = new ArrayList<>();
         for (Departure dep : departures) {
-            results.add(departureTranslator.EntityToDto(dep));
+            results.add(departureTranslator.entityToDto(dep));
         }
         return results;
     }
 
     public Optional<DepartureDto> getDepartureByIdAndUserId(Integer departureId, Integer userId) {
         return departureRepository.findByIdAndUserId(departureId, userId)
-                .map(departure -> departureTranslator.EntityToDto(departure));
+                .map(departure -> departureTranslator.entityToDto(departure));
     }
 
     public void deleteDeparture(Integer departureId, Integer userId) {

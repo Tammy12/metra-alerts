@@ -1,4 +1,4 @@
-package com.example.metra_alerts.model;
+package com.example.metra_alerts.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;

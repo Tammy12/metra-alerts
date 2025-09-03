@@ -3,6 +3,7 @@ package com.example.metra_alerts.repository;
 import com.example.metra_alerts.model.Departure;
 import com.example.metra_alerts.model.Route;
 import com.example.metra_alerts.model.User;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
 public class DepartureRepositoryTests {
@@ -20,6 +22,12 @@ public class DepartureRepositoryTests {
     private UserRepository userRepository;
     @Autowired
     private DepartureRepository departureRepository;
+
+    // COMMENT: you need a afterEach that will delete all the data in the DB so each test starts with a fresh DB
+    @AfterEach
+    public void afterEach() {
+        userRepository.deleteAll();
+    }
 
     @Test
     public void testSave() {
@@ -34,7 +42,7 @@ public class DepartureRepositoryTests {
                 .route(Route.UPN)
                 .time(LocalTime.now().truncatedTo(ChronoUnit.MINUTES))
                 .timeZone("America/Chicago")
-                .currentAlert(false)
+                .alerted(false)
                 .build();
 
         // act
@@ -63,21 +71,21 @@ public class DepartureRepositoryTests {
                 .route(Route.UPN)
                 .time(LocalTime.now().truncatedTo(ChronoUnit.MINUTES))
                 .timeZone("America/Chicago")
-                .currentAlert(true)
+                .alerted(true)
                 .build();
         Departure departure2 = Departure.builder()
                 .userId(user2.getId())
                 .route(Route.BNSF)
                 .time(LocalTime.now().truncatedTo(ChronoUnit.MINUTES))
                 .timeZone("America/Chicago")
-                .currentAlert(false)
+                .alerted(false)
                 .build();
         Departure departure3 = Departure.builder()
                 .userId(user2.getId())
                 .route(Route.BNSF)
                 .time(LocalTime.NOON.truncatedTo(ChronoUnit.MINUTES))
                 .timeZone("America/Chicago")
-                .currentAlert(true)
+                .alerted(true)
                 .build();
 
         departure1 = departureRepository.save(departure1);
@@ -106,14 +114,14 @@ public class DepartureRepositoryTests {
                 .route(Route.UPN)
                 .time(LocalTime.of(14, 55).truncatedTo(ChronoUnit.MINUTES))
                 .timeZone("America/Chicago")
-                .currentAlert(true)
+                .alerted(true)
                 .build();
         Departure departure2 = Departure.builder()
                 .userId(user.getId())
                 .route(Route.BNSF)
                 .time(LocalTime.NOON.truncatedTo(ChronoUnit.MINUTES))
                 .timeZone("America/Chicago")
-                .currentAlert(false)
+                .alerted(false)
                 .build();
         departure1 = departureRepository.save(departure1);
         departure2 = departureRepository.save(departure2);
@@ -124,6 +132,30 @@ public class DepartureRepositoryTests {
         // assert
         assertThat(result).isPresent();
         assertThat(result.get()).isEqualTo(departure2);
+    }
+
+    @Test
+    public void testFindByIdAndUserId_userDoesNotExist_returnsEmpty() {
+        // arrange
+        User user = User.builder()
+                .phoneNumber("+13121231234")
+                .build();
+        user = userRepository.save(user);
+
+        Departure departure = Departure.builder()
+                .userId(user.getId())
+                .route(Route.UPN)
+                .time(LocalTime.of(14, 55).truncatedTo(ChronoUnit.MINUTES))
+                .timeZone("America/Chicago")
+                .alerted(true)
+                .build();
+        Departure dept1 = departureRepository.save(departure);
+
+        // act
+        Optional<Departure> result = departureRepository.findByIdAndUserId(dept1.getUserId(), 333);
+
+        // assert
+        assertThat(result).isNotPresent();
     }
 
     @Test
@@ -138,7 +170,7 @@ public class DepartureRepositoryTests {
                 .route(Route.UPN)
                 .time(LocalTime.NOON)
                 .timeZone("America/Chicago")
-                .currentAlert(true)
+                .alerted(true)
                 .build();
         departure = departureRepository.save(departure);
         Integer departureId = departure.getId();

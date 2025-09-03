@@ -1,8 +1,8 @@
-package com.example.metra_alerts.model;
+package com.example.metra_alerts.dto;
 
+import com.example.metra_alerts.model.Route;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
 import lombok.*;
 
 import java.time.LocalTime;
@@ -15,7 +15,6 @@ import java.time.ZoneId;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder(toBuilder = true)
-// COMMENT: put your DTOs in a different folder called dto
 public class DepartureDto {
     private Integer id;
     @NotNull
@@ -25,7 +24,4 @@ public class DepartureDto {
     private LocalTime time;
     @NotNull
     private ZoneId timeZone;
-    @Builder.Default
-    // COMMENT: let's omit this from the DTO. It's really an internal mechanism that doesn't provide insight to the user.
-    private Boolean currentAlert = Boolean.FALSE;
 }

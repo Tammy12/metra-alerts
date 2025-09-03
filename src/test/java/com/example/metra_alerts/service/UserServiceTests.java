@@ -1,5 +1,8 @@
 package com.example.metra_alerts.service;
 
+import com.example.metra_alerts.dto.DepartureDto;
+import com.example.metra_alerts.dto.PhoneNumberDto;
+import com.example.metra_alerts.dto.UserDto;
 import com.example.metra_alerts.exception.UserNotFoundException;
 import com.example.metra_alerts.model.*;
 import com.example.metra_alerts.repository.DepartureRepository;
@@ -184,7 +187,6 @@ public class UserServiceTests {
                 .route(Route.UPN)
                 .time(LocalTime.NOON)
                 .timeZone(ZoneId.of("America/Chicago"))
-                .currentAlert(false)
                 .build();
         User user = User.builder()
                 .id(userId)
@@ -197,7 +199,7 @@ public class UserServiceTests {
                 .route(Route.UPN)
                 .time(LocalTime.NOON)
                 .timeZone("America/Chicago")
-                .currentAlert(false)
+                .alerted(false)
                 .build();
         when(departureRepository.save(toSave)).thenReturn(toSave.toBuilder().id(144).build());
 
@@ -218,7 +220,6 @@ public class UserServiceTests {
                 .route(Route.BNSF)
                 .time(LocalTime.MIDNIGHT)
                 .timeZone(ZoneId.of("America/Chicago"))
-                .currentAlert(false)
                 .build();
         when(userRepository.findById(userId)).thenReturn(Optional.empty());
 
@@ -240,15 +241,19 @@ public class UserServiceTests {
                 .route(Route.UPN)
                 .time(LocalTime.now().truncatedTo(ChronoUnit.MINUTES))
                 .timeZone("America/Chicago")
-                .currentAlert(false)
+                .alerted(false)
+                .build();
+        User user = User.builder()
+                .id(14)
+                .phoneNumber("+11231231234")
                 .build();
         DepartureDto expected = DepartureDto.builder()
                 .id(144)
                 .route(Route.UPN)
                 .time(departure.getTime())
                 .timeZone(ZoneId.of("America/Chicago"))
-                .currentAlert(false)
                 .build();
+        when(userRepository.findById(departure.getUserId())).thenReturn(Optional.of(user));
         when(departureRepository.findAllByUserId(departure.getUserId())).thenReturn(List.of(departure));
 
         // act
@@ -257,6 +262,16 @@ public class UserServiceTests {
         // assert
         assertThat(result).isEqualTo(List.of(expected));
         verify(departureRepository).findAllByUserId(departure.getUserId());
+    }
+
+    @Test
+    public void testGetAllDeparturesWithUserId_userNotFound_throws() {
+        // arrange
+        Integer userId = 13;
+        when(userRepository.findById(userId)).thenReturn(Optional.empty());
+
+        // act
+        assertThatThrownBy(() -> userService.getAllDeparturesWithUserId(userId)).isInstanceOf(UserNotFoundException.class);
     }
 
     @Test
@@ -270,14 +285,13 @@ public class UserServiceTests {
                 .route(Route.BNSF)
                 .time(LocalTime.now().truncatedTo(ChronoUnit.MINUTES))
                 .timeZone("America/Chicago")
-                .currentAlert(false)
+                .alerted(false)
                 .build();
         DepartureDto expected = DepartureDto.builder()
                 .id(id)
                 .route(Route.BNSF)
                 .time(departure.getTime())
                 .timeZone(ZoneId.of("America/Chicago"))
-                .currentAlert(false)
                 .build();
         when(departureRepository.findByIdAndUserId(id, userId)).thenReturn(Optional.of(departure));
 
@@ -316,7 +330,7 @@ public class UserServiceTests {
                 .route(Route.UPN)
                 .time(LocalTime.now().truncatedTo(ChronoUnit.MINUTES))
                 .timeZone("America/Chicago")
-                .currentAlert(false)
+                .alerted(false)
                 .build();
         when(departureRepository.findByIdAndUserId(departureId, userId)).thenReturn(Optional.of(departure));
 
