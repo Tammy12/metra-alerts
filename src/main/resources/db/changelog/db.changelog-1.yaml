@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-table-user
+      author: tammy-xu
+      changes:
+        - createTable:
+            tableName: user_details
+            columns:
+              - column:
+                  name: id
+                  type: INTEGER
+                  autoIncrement: true # is this the only way to let db set pkey?
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: user_pkey
+              - column:
+                  name: phone_number
+                  type: VARCHAR
+                  constraints:
+                    nullable: false

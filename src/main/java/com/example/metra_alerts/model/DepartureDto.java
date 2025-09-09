@@ -3,7 +3,8 @@ package com.example.metra_alerts.model;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
-import java.sql.Time;
+import java.time.LocalTime;
+import java.time.ZoneId;
 
 @Getter
 @Setter
@@ -16,7 +17,9 @@ public class DepartureDto {
     @NotNull
     private Route route;
     @NotNull
-    private Time time;
+    private LocalTime time;
+    @NotNull
+    private ZoneId timeZone;
     @Builder.Default
     private Boolean currentAlert = Boolean.FALSE;
 }

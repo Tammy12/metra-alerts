@@ -1,10 +1,10 @@
 package com.example.metra_alerts.controller;
 
-import com.example.metra_alerts.model.DepartureDto;
-import com.example.metra_alerts.model.PhoneNumberDto;
-import com.example.metra_alerts.model.Route;
-import com.example.metra_alerts.model.UserDto;
+import com.example.metra_alerts.model.*;
 //import org.apache.commons.lang3.RandomUtils; // comment: why doesn't this work?
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.coyote.Response;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -19,6 +19,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 import java.net.URI;
 import java.sql.Time;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 
@@ -122,22 +123,48 @@ public class UserControllerTests {
     @Test
     public void testCreateNewDeparture() {
         // arrange
-        DepartureDto dto = DepartureDto.builder()
-                .id(14)
-                .route(Route.UPN)
-                .time(Time.valueOf(LocalTime.now()))
-                .build();
+        Integer userId = 14;
+        Integer departureId = 144;
+        Map dto = Map.of(
+                "id", userId,
+                "route", "UPN",
+                "time", LocalTime.NOON,
+                "timeZone", "America/Chicago",
+                "currentAlert", false
+        );
 
         // act
-        URI url = UriComponentsBuilder.fromPath("/users/{id}/departures").build(Map.of("id", 14));
+        URI url = UriComponentsBuilder.fromPath("/users/{id}/departures").build(Map.of("id", userId));
         ResponseEntity<DepartureDto> response = testRestTemplate.postForEntity(url, dto, DepartureDto.class);
 
         // assert
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody().getId()).isNotEqualTo(dto.getId());
-        assertThat(response.getBody().getRoute()).isEqualTo(dto.getRoute());
-        assertThat(response.getBody().getTime()).isEqualTo(dto.getTime());
+        assertThat(response.getBody().getId()).isNotEqualTo(userId);
+        assertThat(response.getBody().getRoute().toString()).isEqualTo(dto.get("route"));
+        assertThat(response.getBody().getTime()).isEqualTo(dto.get("time"));
+        assertThat(response.getBody().getTimeZone().toString()).isEqualTo(dto.get("timeZone"));
         assertThat(response.getBody().getCurrentAlert()).isFalse();
+    }
+
+    @Test
+    public void testCreateNewDeparture_invalidTimeZone_statusBadRequest() {
+        // arrange
+        Integer userId = 12;
+        Integer departureId = 122;
+        Map obj = Map.of(
+                "id", userId,
+                "route", "UPN",
+                "time", LocalTime.NOON,
+                "timeZone", "Americas/Chicaga",
+                "currentAlert", false
+        );
+
+        // act
+        URI url = UriComponentsBuilder.fromPath("/users/{id}/departures").build(Map.of("id", userId));
+        ResponseEntity<DepartureDto> response = testRestTemplate.postForEntity(url, obj, DepartureDto.class);
+
+        // assert
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
     @Test
@@ -147,7 +174,8 @@ public class UserControllerTests {
         DepartureDto dto = DepartureDto.builder()
                 .id(122)
                 .route(Route.UPN)
-                .time(Time.valueOf(LocalTime.now()))
+                .time(LocalTime.NOON)
+                .timeZone(ZoneId.of("America/Chicago"))
                 .build();
 
         // act
@@ -168,7 +196,8 @@ public class UserControllerTests {
         DepartureDto dto = DepartureDto.builder()
                 .id(departureId)
                 .route(Route.UPN)
-                .time(Time.valueOf(LocalTime.MIDNIGHT))
+                .time(LocalTime.MIDNIGHT)
+                .timeZone(ZoneId.of("America/Chicago"))
                 .build();
 
         // act

@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: metra-alerts
+  datasource:
+    url: jdbc:postgresql://localhost:5433/metra_alerts
+    username: dev
+    password: dev
+  liquibase:
+    change-log: db/changelog/db.changelog-master.yaml
