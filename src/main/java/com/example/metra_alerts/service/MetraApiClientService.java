@@ -17,10 +17,8 @@ import java.util.stream.Collectors;
 @Service
 @AllArgsConstructor
 public class MetraApiClientService {
-    // COMMENT: use RestTemplate
     private RestTemplate restTemplate; // how does it know to use my config?
     private final String url = "https://gtfsapi.metrarail.com";
-//    private WebClient webClient; // should i use restclient instead? but says it's blocking.
 
     public List<CanceledOrDelayedAlert> getAlerts() {
         ResponseEntity<List<MetraAlert>> response = this.restTemplate.exchange(this.url + "/gtfs/alerts", HttpMethod.GET, null, new ParameterizedTypeReference<List<MetraAlert>>() {
@@ -37,25 +35,25 @@ public class MetraApiClientService {
         return currentAlerts;
     }
 
-    public List<MetraAlert> filterAlerts(List<MetraAlert> allAlerts) {
+    private List<MetraAlert> filterAlerts(List<MetraAlert> allAlerts) {
         return allAlerts.stream()
-                .filter(mAlert -> mAlert.getAlert().getHeader_text().getTranslation().stream()
+                .filter(mAlert -> mAlert.getAlert().getHeaderText().getTranslation().stream()
                         .anyMatch(header -> header.getText().toLowerCase().contains("delay")
                                 || header.getText().toLowerCase().contains("cancel")))
                 .collect(Collectors.toList());
     }
 
     public Optional<CanceledOrDelayedAlert> createCanceledOrDelayedAlert(MetraAlert alert) {
-        Optional<String> routeId = alert.getAlert().getInformed_entity().stream()
+        Optional<String> routeId = alert.getAlert().getInformedEntity().stream()
                 .findFirst()
-                .map(entity -> entity.getRoute_id());
-        Boolean isDelayed = alert.getAlert().getHeader_text().getTranslation().stream()
+                .map(entity -> entity.getRouteId());
+        Boolean isDelayed = alert.getAlert().getHeaderText().getTranslation().stream()
                 .anyMatch(header -> header.getText().toLowerCase().contains("delay"));
-        Optional<String> headerText = alert.getAlert().getHeader_text().getTranslation().stream()
+        Optional<String> headerText = alert.getAlert().getHeaderText().getTranslation().stream()
                 .filter(header -> header.getLanguage().equals("en"))
                 .findFirst()
                 .map(header -> header.getText());
-        Optional<String> descText = alert.getAlert().getDescription_text().getTranslation().stream()
+        Optional<String> descText = alert.getAlert().getDescriptionText().getTranslation().stream()
                 .filter(desc -> desc.getLanguage().equals("en"))
                 .findFirst()
                 .map(desc -> desc.getText());

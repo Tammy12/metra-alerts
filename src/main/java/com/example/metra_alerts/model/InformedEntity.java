@@ -1,8 +1,10 @@
 package com.example.metra_alerts.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 @Data
 public class InformedEntity {
-    private String route_id;
+    @JsonProperty("route_id")
+    private String routeId;
 }

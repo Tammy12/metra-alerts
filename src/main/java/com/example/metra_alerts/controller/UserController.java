@@ -48,9 +48,6 @@ public class UserController {
     // phone number endpoint
 
     @PatchMapping("/users/{id}/phone-number")
-    // COMMENT: we often use the main DTO as the body for patch. It isn't as clear as this,
-    // but I don't like that you've had to duplicate the validation logic and everything for the phone number field.
-    // Imagine you change the validation, now you need to do it twice.
     public ResponseEntity<UserDto> updatePhoneNumber(@PathVariable Integer id, @RequestBody @Validated PhoneNumberDto phoneNumber) {
         try {
             UserDto user = userService.updatePhoneNumber(id, phoneNumber);

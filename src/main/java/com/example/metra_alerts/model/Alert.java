@@ -1,12 +1,16 @@
 package com.example.metra_alerts.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 import java.util.List;
 
 @Data
 public class Alert {
-    private List<InformedEntity> informed_entity;
-    private TextContainer header_text;
-    private TextContainer description_text;
+    @JsonProperty("informed_entity")
+    private List<InformedEntity> informedEntity;
+    @JsonProperty("header_text")
+    private TextContainer headerText;
+    @JsonProperty("description_text")
+    private TextContainer descriptionText;
 }

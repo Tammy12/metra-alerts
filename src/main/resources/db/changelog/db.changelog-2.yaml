@@ -4,8 +4,7 @@ databaseChangeLog:
       author: tammy-xu
       changes:
         - createTable:
-            # COMMENT: same thing, table name should match entity unless you have tech debt accumulated
-            tableName: departure_details
+            tableName: departure
             columns:
               - column:
                   name: id
@@ -22,7 +21,7 @@ databaseChangeLog:
                     nullable: false
                     foreignKeyName: fk_departure_user
                     deleteCascade: true
-                    referencedTableName: user_details
+                    referencedTableName: user_table
                     referencedColumnNames: id
               - column:
                   name: route

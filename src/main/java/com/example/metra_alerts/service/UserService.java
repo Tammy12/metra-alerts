@@ -52,12 +52,6 @@ public class UserService {
     // Phone number service
 
     public UserDto updatePhoneNumber(Integer userId, PhoneNumberDto phoneNumber) throws UserNotFoundException {
-        // COMMENT: you can do this instead if you want
-//        return userRepository.findById(userId)
-//                .map(user -> user.toBuilder().phoneNumber(phoneNumber.getPhoneNumber()).build())
-//                .map(userRepository::save)
-//                .map(userTranslator::entityToDto)
-//                .orElseThrow(UserNotFoundException::new);
         Optional<User> found = userRepository.findById(userId);
         if (found.isEmpty()) {
             throw new UserNotFoundException();
@@ -75,8 +69,7 @@ public class UserService {
         Optional<User> found = userRepository.findById(userId);
 
         if (found.isEmpty()) {
-            // COMMENT: because it's a subclass of RuntimeException
-            throw new UserNotFoundException(); // why does this not have to be in signature?
+            throw new UserNotFoundException();
         } else {
             Departure departure = departureTranslator.dtoToEntity(departureDto)
                     .toBuilder()
@@ -90,7 +83,6 @@ public class UserService {
     }
 
     public List<DepartureDto> getAllDeparturesWithUserId(Integer userId) throws UserNotFoundException {
-        // COMMENT: should we check for the user to exist here?
         if (userRepository.findById(userId).isEmpty()) {
             throw new UserNotFoundException();
         }

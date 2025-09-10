@@ -5,7 +5,6 @@ import com.example.metra_alerts.dto.PhoneNumberDto;
 import com.example.metra_alerts.dto.UserDto;
 import com.example.metra_alerts.exception.UserNotFoundException;
 import com.example.metra_alerts.model.*;
-//import org.apache.commons.lang3.RandomUtils; // comment: why doesn't this work?
 import com.example.metra_alerts.service.UserService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import org.junit.jupiter.api.Test;
@@ -153,8 +152,6 @@ public class UserControllerTests {
         // act
 
         URI url = UriComponentsBuilder.fromPath("/users/{id}/phone-number").build(Map.of("id", userId));
-        // COMMENT: because the rest template is annoying.
-//        ResponseEntity<UserDto> response = testRestTemplate.patchForObject(url, phone, UserDto.class); // why doesn't this work?
         HttpEntity<PhoneNumberDto> entity = new HttpEntity<>(phone);
         ResponseEntity<UserDto> response = testRestTemplate.exchange(url, HttpMethod.PATCH, entity, UserDto.class);
 
@@ -208,8 +205,6 @@ public class UserControllerTests {
         // arrange
         Integer userId = 14;
         Integer departureId = 144;
-        // COMMENT: always add type parameters to Map and stuff like that.
-        // This makes it look like java from the early 2000s
         Map<String, Object> dto = Map.of(
                 "id", 177,
                 "route", "UPN",

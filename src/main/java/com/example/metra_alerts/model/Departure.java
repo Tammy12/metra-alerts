@@ -9,13 +9,12 @@ import lombok.NoArgsConstructor;
 import java.time.*;
 
 @Entity
-@Table(name = "DEPARTURE_DETAILS")
+@Table(name = "DEPARTURE")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder(toBuilder = true)
-// COMMENT: I wouldn't put validation on the entity
-public class Departure { // should these have the same validation as dto? (notnull, etc)
+public class Departure {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;

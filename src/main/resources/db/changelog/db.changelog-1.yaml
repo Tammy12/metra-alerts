@@ -4,8 +4,8 @@ databaseChangeLog:
       author: tammy-xu
       changes:
         - createTable:
-            # COMMENT: your table name should match your entity name at least when you're first starting out
-            tableName: user_details
+            # this is called user_table because user is a reserved word in postgres
+            tableName: user_table
             columns:
               - column:
                   name: id

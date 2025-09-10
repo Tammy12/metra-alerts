@@ -7,6 +7,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
@@ -23,10 +24,25 @@ public class DepartureRepositoryTests {
     @Autowired
     private DepartureRepository departureRepository;
 
-    // COMMENT: you need a afterEach that will delete all the data in the DB so each test starts with a fresh DB
     @AfterEach
     public void afterEach() {
+        // Because we use cascade delete, this deletes both users and departures
         userRepository.deleteAll();
+    }
+
+    @Test
+    public void testSave_noUser_throws() {
+        // arrange
+        Departure departure = Departure.builder()
+                .userId(13)
+                .route(Route.RI)
+                .time(LocalTime.now().truncatedTo(ChronoUnit.MINUTES))
+                .timeZone("America/Chicago")
+                .alerted(false)
+                .build();
+
+        // assert
+        assertThatThrownBy(() -> departureRepository.save(departure)).isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
