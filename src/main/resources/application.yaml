@@ -1,6 +1,20 @@
 spring:
   application:
     name: metra-alerts
+  mail:
+    host: email-smtp.us-east-1.amazonaws.com
+    username: dev
+    password: dev
+    properties:
+      mail:
+        transport:
+          protocol: smtp
+        smtp:
+          port: 587
+          auth: true
+          starttls:
+            enable: true
+            required: true
   datasource:
     url: jdbc:postgresql://localhost:5433/metra_alerts
     username: dev

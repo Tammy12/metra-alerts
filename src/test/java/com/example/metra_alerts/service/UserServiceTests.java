@@ -1,7 +1,7 @@
 package com.example.metra_alerts.service;
 
 import com.example.metra_alerts.dto.DepartureDto;
-import com.example.metra_alerts.dto.PhoneNumberDto;
+import com.example.metra_alerts.dto.EmailAddressDto;
 import com.example.metra_alerts.dto.UserDto;
 import com.example.metra_alerts.exception.UserNotFoundException;
 import com.example.metra_alerts.model.*;
@@ -141,15 +141,15 @@ public class UserServiceTests {
     public void testUpdatePhoneNumber() {
         // arrange
         Integer userId = 14;
-        PhoneNumberDto phoneNumber = PhoneNumberDto.builder()
-                .phoneNumber("+16121231234")
+        EmailAddressDto phoneNumber = EmailAddressDto.builder()
+                .emailAddress("+16121231234")
                 .build();
         User user = User.builder()
                 .id(userId)
                 .phoneNumber("+13121231234")
                 .build();
         User expected = user.toBuilder()
-                .phoneNumber(phoneNumber.getPhoneNumber())
+                .phoneNumber(phoneNumber.getEmailAddress())
                 .build();
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
         when(userRepository.save(expected)).thenReturn(expected);
@@ -158,7 +158,7 @@ public class UserServiceTests {
         UserDto result = userService.updatePhoneNumber(userId, phoneNumber);
 
         // assert
-        assertThat(result.getPhoneNumber()).isEqualTo(phoneNumber.getPhoneNumber());
+        assertThat(result.getPhoneNumber()).isEqualTo(phoneNumber.getEmailAddress());
         verify(userRepository).findById(userId);
         verify(userRepository).save(expected);
     }
@@ -167,8 +167,8 @@ public class UserServiceTests {
     public void testUpdatePhoneNumber_userNotFound_throws() {
         // arrange
         Integer userId = 13;
-        PhoneNumberDto phoneNumber = PhoneNumberDto.builder()
-                .phoneNumber("+16301231234")
+        EmailAddressDto phoneNumber = EmailAddressDto.builder()
+                .emailAddress("+16301231234")
                 .build();
         when(userRepository.findById(userId)).thenThrow(UserNotFoundException.class);
 

@@ -1,7 +1,7 @@
 package com.example.metra_alerts.controller;
 
 import com.example.metra_alerts.dto.DepartureDto;
-import com.example.metra_alerts.dto.PhoneNumberDto;
+import com.example.metra_alerts.dto.EmailAddressDto;
 import com.example.metra_alerts.dto.UserDto;
 import com.example.metra_alerts.exception.UserNotFoundException;
 import com.example.metra_alerts.model.*;
@@ -140,19 +140,19 @@ public class UserControllerTests {
     public void testUpdatePhoneNumber() {
         // arrange
         Integer userId = 14;
-        PhoneNumberDto phone = PhoneNumberDto.builder()
-                .phoneNumber("+16301231234")
+        EmailAddressDto phone = EmailAddressDto.builder()
+                .emailAddress("+16301231234")
                 .build();
         UserDto expected = UserDto.builder()
                 .id(userId)
-                .phoneNumber(phone.getPhoneNumber())
+                .phoneNumber(phone.getEmailAddress())
                 .build();
         when(userService.updatePhoneNumber(userId, phone)).thenReturn(expected);
 
         // act
 
         URI url = UriComponentsBuilder.fromPath("/users/{id}/phone-number").build(Map.of("id", userId));
-        HttpEntity<PhoneNumberDto> entity = new HttpEntity<>(phone);
+        HttpEntity<EmailAddressDto> entity = new HttpEntity<>(phone);
         ResponseEntity<UserDto> response = testRestTemplate.exchange(url, HttpMethod.PATCH, entity, UserDto.class);
 
         // assert
@@ -165,14 +165,14 @@ public class UserControllerTests {
     public void testUpdatePhoneNumber_exception_statusNotFound() {
         // arrange
         Integer userId = 13;
-        PhoneNumberDto phoneNumber = PhoneNumberDto.builder()
-                .phoneNumber("+13121231234")
+        EmailAddressDto phoneNumber = EmailAddressDto.builder()
+                .emailAddress("+13121231234")
                 .build();
         when(userService.updatePhoneNumber(userId, phoneNumber)).thenThrow(UserNotFoundException.class);
 
         // act
         URI url = UriComponentsBuilder.fromPath("/users/{id}/phone-number").build(Map.of("id", userId));
-        HttpEntity<PhoneNumberDto> entity = new HttpEntity<>(phoneNumber);
+        HttpEntity<EmailAddressDto> entity = new HttpEntity<>(phoneNumber);
         ResponseEntity<UserDto> response = testRestTemplate.exchange(url, HttpMethod.PATCH, entity, UserDto.class);
 
         // assert
@@ -184,13 +184,13 @@ public class UserControllerTests {
     public void testUpdatePhoneNumber_badPhoneFormat_statusBadRequest() {
         // arrange
         Integer userId = 14;
-        PhoneNumberDto phone = PhoneNumberDto.builder()
-                .phoneNumber("6301231234")
+        EmailAddressDto phone = EmailAddressDto.builder()
+                .emailAddress("6301231234")
                 .build();
 
         // act
         URI url = UriComponentsBuilder.fromPath("/users/{id}/phone-number").build(Map.of("id", userId));
-        HttpEntity<PhoneNumberDto> entity = new HttpEntity<>(phone);
+        HttpEntity<EmailAddressDto> entity = new HttpEntity<>(phone);
         ResponseEntity<UserDto> response = testRestTemplate.exchange(url, HttpMethod.PATCH, entity, UserDto.class);
 
         // assert

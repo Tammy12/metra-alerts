@@ -2,7 +2,7 @@ package com.example.metra_alerts.controller;
 
 import com.example.metra_alerts.exception.UserNotFoundException;
 import com.example.metra_alerts.dto.DepartureDto;
-import com.example.metra_alerts.dto.PhoneNumberDto;
+import com.example.metra_alerts.dto.EmailAddressDto;
 import com.example.metra_alerts.dto.UserDto;
 import com.example.metra_alerts.service.UserService;
 import lombok.AllArgsConstructor;
@@ -48,7 +48,7 @@ public class UserController {
     // phone number endpoint
 
     @PatchMapping("/users/{id}/phone-number")
-    public ResponseEntity<UserDto> updatePhoneNumber(@PathVariable Integer id, @RequestBody @Validated PhoneNumberDto phoneNumber) {
+    public ResponseEntity<UserDto> updatePhoneNumber(@PathVariable Integer id, @RequestBody @Validated EmailAddressDto phoneNumber) {
         try {
             UserDto user = userService.updatePhoneNumber(id, phoneNumber);
             return new ResponseEntity<>(user, HttpStatus.OK);

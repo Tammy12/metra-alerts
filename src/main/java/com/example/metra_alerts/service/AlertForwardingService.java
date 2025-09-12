@@ -26,6 +26,7 @@ import java.util.stream.Collectors;
 public class AlertForwardingService {
     private RestTemplate restTemplate;
     private DepartureRepository departureRepository;
+    private EmailService emailService;
     private final String url = "https://gtfsapi.metrarail.com";
 
     public void sendAlerts() {
@@ -59,7 +60,10 @@ public class AlertForwardingService {
                 List<CanceledOrDelayedAlert> alertsToSend = getAllAlertsOnRoute(departure, currentAlerts);
                 if (!alertsToSend.isEmpty()) {
                     // alert user here!
-                    departure.setAlerted(true);
+                    for (CanceledOrDelayedAlert alert : alertsToSend) {
+                        emailService.send();
+                        departure.setAlerted(true);
+                    }
                 }
             }
         }

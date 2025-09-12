@@ -1,7 +1,7 @@
 package com.example.metra_alerts.service;
 
 import com.example.metra_alerts.dto.DepartureDto;
-import com.example.metra_alerts.dto.PhoneNumberDto;
+import com.example.metra_alerts.dto.EmailAddressDto;
 import com.example.metra_alerts.dto.UserDto;
 import com.example.metra_alerts.exception.UserNotFoundException;
 import com.example.metra_alerts.model.*;
@@ -51,13 +51,13 @@ public class UserService {
 
     // Phone number service
 
-    public UserDto updatePhoneNumber(Integer userId, PhoneNumberDto phoneNumber) throws UserNotFoundException {
+    public UserDto updatePhoneNumber(Integer userId, EmailAddressDto phoneNumber) throws UserNotFoundException {
         Optional<User> found = userRepository.findById(userId);
         if (found.isEmpty()) {
             throw new UserNotFoundException();
         } else {
             User user = found.get();
-            user.setPhoneNumber(phoneNumber.getPhoneNumber());
+            user.setPhoneNumber(phoneNumber.getEmailAddress());
             User updatedUser = userRepository.save(user);
             return userTranslator.entityToDto(updatedUser);
         }
