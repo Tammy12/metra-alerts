@@ -1,6 +1,7 @@
-package com.example.metra_alerts.model;
+package com.example.metra_alerts.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import lombok.*;
 
 @Getter
@@ -12,6 +13,7 @@ import lombok.*;
 public class UserDto {
     private Integer id;
     @NotBlank
-    private String phoneNumber; // how to validate?
+    @Pattern(regexp = "[+][1][0-9]{10}")
+    private String phoneNumber;
 //    private List<Departure> departures = new ArrayList<>();
 }

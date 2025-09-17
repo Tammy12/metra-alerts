@@ -6,11 +6,11 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.sql.Time;
 import java.time.*;
 
 @Entity
-@Table(name = "DEPARTURE_DETAILS")
+// COMMENT: lower case table name
+@Table(name = "DEPARTURE")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -18,11 +18,16 @@ import java.time.*;
 public class Departure {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name =" id")
     private Integer id;
+    @Column(name = "user_id")
+    private Integer userId;
+    @Column(name = "route")
     private Route route;
+    @Column(name = "time")
     private LocalTime time;
     @Column(name = "time_zone")
     private String timeZone;
-    @Column(name = "current_alert")
-    private Boolean currentAlert;
+    @Column(name = "alerted")
+    private Boolean alerted;
 }
