@@ -6,8 +6,8 @@ import lombok.Data;
 @Data
 @Builder
 public class CanceledOrDelayedAlert {
-    private String routeId;
-    private Boolean delayed;
+    private Route route;
+    private Type type;
     private String header;
     private String description;
 }

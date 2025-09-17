@@ -1,4 +1,4 @@
-package com.example.metra_alerts.model;
+package com.example.metra_alerts.client.metra.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;

@@ -2,7 +2,6 @@ package com.example.metra_alerts.scheduler;
 
 
 import com.example.metra_alerts.service.AlertForwardingService;
-import com.example.metra_alerts.service.MetraApiClientService;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,6 +14,7 @@ import java.time.LocalTime;
 @AllArgsConstructor
 public class Scheduler {
     private AlertForwardingService alertForwardingService;
+    // COMMENT: use the @Slf4j annotation at the top of the class which gets you this easier
     private static Logger log = LoggerFactory.getLogger(Scheduler.class);
 
     // COMMENT: make this configurable in your application.yml file.

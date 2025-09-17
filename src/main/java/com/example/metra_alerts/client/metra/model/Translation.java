@@ -1,4 +1,4 @@
-package com.example.metra_alerts.model;
+package com.example.metra_alerts.client.metra.model;
 
 import lombok.Data;
 

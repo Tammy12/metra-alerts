@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import java.time.*;
 
 @Entity
+// COMMENT: lower case table name
 @Table(name = "DEPARTURE")
 @Data
 @AllArgsConstructor
@@ -17,12 +18,16 @@ import java.time.*;
 public class Departure {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name =" id")
     private Integer id;
     @Column(name = "user_id")
     private Integer userId;
+    @Column(name = "route")
     private Route route;
+    @Column(name = "time")
     private LocalTime time;
     @Column(name = "time_zone")
     private String timeZone;
+    @Column(name = "alerted")
     private Boolean alerted;
 }

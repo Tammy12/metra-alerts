@@ -15,6 +15,7 @@ import lombok.NoArgsConstructor;
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private Integer id;
     @Column(name = "phone_number") // should i be doing the @notblank, @pattern here too?
     private String phoneNumber; // https://github.com/google/libphonenumber
