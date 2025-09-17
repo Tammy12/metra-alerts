@@ -1,5 +1,10 @@
 package com.example.metra_alerts.model;
 
+import lombok.Getter;
+
+import java.util.Locale;
+
+@Getter
 public enum Route {
     // /gtfs/schedule/routes
     BNSF("BNSF"),
@@ -13,7 +18,32 @@ public enum Route {
     UPW("UP-W") //UP-W
     ;
 
-    public final String routeId;
+    private final String routeId;
+
+    public static Route fromRouteId(String routeId) {
+        String routeIdUpperCase = routeId.toUpperCase();
+        if (routeIdUpperCase.equals("BNSF")) {
+            return BNSF;
+        } else if (routeIdUpperCase.equals("HC")) {
+            return HC;
+        } else if (routeIdUpperCase.equals("MD-N")) {
+            return MDN;
+        } else if (routeIdUpperCase.equals("MDW")) {
+            return MDW;
+        } else if (routeIdUpperCase.equals("ME")) {
+            return ME;
+        } else if (routeIdUpperCase.equals("RI")) {
+            return RI;
+        } else if (routeIdUpperCase.equals("UP-N")) {
+            return UPN;
+        } else if (routeIdUpperCase.equals("UP-NW")) {
+            return UPNW;
+        } else if (routeIdUpperCase.equals("UP-W")) {
+            return UPW;
+        } else {
+            return null;
+        }
+    }
 
     private Route(String routeId) {
         this.routeId = routeId;

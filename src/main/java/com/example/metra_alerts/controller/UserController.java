@@ -45,8 +45,6 @@ public class UserController {
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
-    // phone number endpoint
-
     @PatchMapping("/users/{id}/phone-number")
     public ResponseEntity<UserDto> updatePhoneNumber(@PathVariable Integer id, @RequestBody @Validated EmailAddressDto phoneNumber) {
         try {
@@ -57,8 +55,7 @@ public class UserController {
         }
     }
 
-    // departures endpoints
-
+    // COMMENT: Nit: call the id "userId" instead
     @PostMapping("/users/{id}/departures")
     public ResponseEntity<DepartureDto> createNewDeparture(@PathVariable Integer id, @RequestBody @Validated DepartureDto departureDto) {
         departureDto.setId(null);
@@ -76,7 +73,7 @@ public class UserController {
             List<DepartureDto> departures = userService.getAllDeparturesWithUserId(id);
             return new ResponseEntity<>(departures, HttpStatus.OK);
         } catch (UserNotFoundException e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
         }
     }
 

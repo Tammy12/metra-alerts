@@ -221,11 +221,15 @@ public class UserControllerTests {
 
         // act
         URI url = UriComponentsBuilder.fromPath("/users/{id}/departures").build(Map.of("id", userId));
-        ResponseEntity<DepartureDto> response = testRestTemplate.postForEntity(url, dto, DepartureDto.class);
+        HttpEntity<Map<String, Object>> entity = new HttpEntity<>(dto);
+        ResponseEntity<Map<String, Object>> response = testRestTemplate.exchange(url, HttpMethod.POST, entity, new ParameterizedTypeReference<Map<String, Object>>() {});
 
         // assert
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).isEqualTo(departureDto.toBuilder().id(departureId).build());
+        assertThat(response.getBody().get("timeZone")).isEqualTo("America/Chicago");
+        assertThat(response.getBody().get("route")).isEqualTo("UPN");
+        assertThat(response.getBody().get("time")).isEqualTo("06:55");
+        assertThat(response.getBody().get("id")).isEqualTo(144);
         verify(userService).createNewDeparture(userId, departureDto);
     }
 
@@ -370,7 +374,7 @@ public class UserControllerTests {
     }
 
     @Test
-    public void testGetAllDepartures_userIdNotFound_statusBadRequest() {
+    public void testGetAllDepartures_userIdNotFound_statusNotFound() {
         // arrange
         Integer userId = 13;
         when(userService.getAllDeparturesWithUserId(userId)).thenThrow(UserNotFoundException.class);
@@ -380,7 +384,7 @@ public class UserControllerTests {
         ResponseEntity<?> response = testRestTemplate.exchange(url, HttpMethod.GET, null, String.class);
 
         // assert
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
         verify(userService).getAllDeparturesWithUserId(userId);
     }
 

@@ -21,3 +21,5 @@ spring:
     password: dev
   liquibase:
     change-log: db/changelog/db.changelog-master.yaml
+metra:
+  url: https://gtfsapi.metrarail.com
