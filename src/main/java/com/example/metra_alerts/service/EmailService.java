@@ -14,6 +14,6 @@ public class EmailService {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setSubject("This is my second test");
         message.setText("This is the text again.");
-        emailSender.send(message);
+        emailSender.send(message); // don't i need to await or something?
     }
 }

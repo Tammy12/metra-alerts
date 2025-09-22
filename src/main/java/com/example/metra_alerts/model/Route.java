@@ -10,7 +10,7 @@ public enum Route {
     BNSF("BNSF"),
     HC("HC"),
     MDN("MD-N"), //MD-N
-    MDW("MDW"), //MD-W
+    MDW("MD-W"), //MD-W
     ME("ME"),
     RI("RI"),
     UPN("UP-N"), //UP-N

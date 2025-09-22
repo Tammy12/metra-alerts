@@ -5,7 +5,7 @@ import lombok.Data;
 
 @Data
 @Builder
-public class CanceledOrDelayedAlert {
+public class ServiceDisruptionAlert {
     private Route route;
     private Type type;
     private String header;

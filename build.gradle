@@ -55,4 +55,4 @@ System.out.println(rootDir)
 
 dockerCompose.isRequiredBy(bootRun)
 
-dockerCompose.isRequiredBy(test)
+//dockerCompose.isRequiredBy(test)
