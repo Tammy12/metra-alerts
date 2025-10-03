@@ -3,8 +3,11 @@ package com.example.metra_alerts.service;
 import com.example.metra_alerts.client.metra.MetraService;
 import com.example.metra_alerts.model.ServiceDisruptionAlert;
 import com.example.metra_alerts.model.Departure;
+import com.example.metra_alerts.model.User;
 import com.example.metra_alerts.repository.DepartureRepository;
+import com.example.metra_alerts.repository.UserRepository;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -14,18 +17,21 @@ import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @AllArgsConstructor
+@Slf4j
 public class AlertForwardingService {
     private MetraService metraService;
     private DepartureRepository departureRepository;
+    private UserRepository userRepository;
     private EmailService emailService;
     private CurrentTimeService currentTimeService;
 
 
     public void sendAlerts() {
-        List<ServiceDisruptionAlert> currentAlerts = metraService.getAlerts();
+        List<ServiceDisruptionAlert> currentAlerts = metraService.getFilteredAlerts();
         List<Departure> allDepartures = departureRepository.findAll();
         ZonedDateTime now = currentTimeService.nowZonedDateTime("America/Chicago");
 
@@ -35,11 +41,15 @@ public class AlertForwardingService {
             if (isUpcomingDeparture(departure, now) && !departure.getAlerted()) {
                 List<ServiceDisruptionAlert> alertsToSend = getAllAlertsOnRoute(departure, currentAlerts);
                 if (!alertsToSend.isEmpty()) {
-                    // alert user here!
                     for (ServiceDisruptionAlert alert : alertsToSend) {
-                        emailService.send();
-                        departure.setAlerted(true);
-                        departureRepository.save(departure);
+                        Optional<User> user = userRepository.findById(departure.getUserId());
+                        if (user.isEmpty()) {
+                            log.info("Could not send alert: User " + departure.getUserId() + " not found for Departure " + departure.getId());
+                        } else {
+                            emailService.send(user.get().getEmail(), departure.getRoute(), alert.getHeader(), alert.getDescription());
+                            departure.setAlerted(true);
+                            departureRepository.save(departure);
+                        }
                     }
                 }
             }

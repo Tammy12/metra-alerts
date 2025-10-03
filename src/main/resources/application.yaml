@@ -5,16 +5,20 @@ spring:
     host: email-smtp.us-east-1.amazonaws.com
     username: dev
     password: dev
+    port: 587
     properties:
       mail:
-        transport:
-          protocol: smtp
-        smtp:
-          port: 587
-          auth: true
-          starttls:
-            enable: true
-            required: true
+        debug: true
+#    properties:
+#      mail:
+#        transport:
+#          protocol: smtp
+#        smtp:
+#          port: 587
+#          auth: true
+#          starttls:
+#            enable: true
+#            required: true
   datasource:
     url: jdbc:postgresql://localhost:5433/metra_alerts
     username: dev
@@ -23,3 +27,8 @@ spring:
     change-log: db/changelog/db.changelog-master.yaml
 metra:
   url: https://gtfsapi.metrarail.com
+  alert_keywords: delay, cancel, operate, schedule
+  username: test_username
+  password: test_password
+email:
+  from: dev@localhost

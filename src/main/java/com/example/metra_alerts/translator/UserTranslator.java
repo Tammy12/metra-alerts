@@ -9,6 +9,7 @@ public class UserTranslator {
     public User dtoToEntity(UserDto dto) {
         return User.builder()
                 .id(dto.getId())
+                .email(dto.getEmail())
                 .phoneNumber(dto.getPhoneNumber())
                 .build();
     }
@@ -16,6 +17,7 @@ public class UserTranslator {
     public UserDto entityToDto(User entity) {
         return UserDto.builder()
                 .id(entity.getId())
+                .email(entity.getEmail())
                 .phoneNumber(entity.getPhoneNumber())
                 .build();
     }

@@ -9,8 +9,8 @@ import lombok.Getter;
 @Getter
 @EqualsAndHashCode
 @Builder(toBuilder = true)
-public class EmailAddressDto {
+public class PhoneNumberDto {
     @NotBlank
     @Pattern(regexp = "[+][1][0-9]{10}")
-    private String emailAddress;
+    private String phoneNumber;
 }

@@ -6,8 +6,7 @@ import com.example.metra_alerts.client.metra.model.TextContainer;
 import com.example.metra_alerts.client.metra.model.Translation;
 import com.example.metra_alerts.model.ServiceDisruptionAlert;
 import com.example.metra_alerts.model.Route;
-import com.example.metra_alerts.model.Type;
-import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -17,14 +16,22 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
-@AllArgsConstructor
 public class MetraService {
     private MetraClient metraClient;
+    private String alertKeywords;
 
-    public List<ServiceDisruptionAlert> getAlerts() {
+    public MetraService(
+            MetraClient metraClient,
+            @Value("${metra.url}")String alertKeywords
+    ) {
+        this.alertKeywords = alertKeywords;
+        this.metraClient = metraClient;
+    }
+
+    public List<ServiceDisruptionAlert> getFilteredAlerts() {
         List<ServiceDisruptionAlert> currentAlerts = new ArrayList<>();
 
-        List<MetraAlert> allAlerts = metraClient.getAllAlerts();
+        List<MetraAlert> allAlerts = metraClient.getMetraAlerts();
         List<MetraAlert> filteredAlerts = filterAlerts(allAlerts);
 
         if (CollectionUtils.isEmpty(filteredAlerts)) {
@@ -32,7 +39,7 @@ public class MetraService {
         }
 
         for (MetraAlert mAlert : filteredAlerts) {
-            List<ServiceDisruptionAlert> cdAlerts = createCanceledOrDelayedAlerts(mAlert);
+            List<ServiceDisruptionAlert> cdAlerts = createServiceDisruptionAlerts(mAlert);
             currentAlerts.addAll(cdAlerts);
         }
 
@@ -40,13 +47,15 @@ public class MetraService {
     }
 
     private List<MetraAlert> filterAlerts(List<MetraAlert> metraAlerts) {
+
         return metraAlerts.stream()
-                .filter(metraAlert -> textContainerContains(metraAlert.getAlert().getHeaderText(), "en", "delay", "cancel", "not operate", "behind schedule"))
+                .filter(metraAlert -> textContainerContains(metraAlert.getAlert().getHeaderText(), List.of("en", "en-US"), "delay", "cancel", "will not operate", "behind schedule")
+                        || textContainerContains(metraAlert.getAlert().getDescriptionText(), List.of("en", "en-US"), "delay", "cancel", "will not operate", "behind schedule"))
                 .collect(Collectors.toList());
     }
 
-    private boolean textContainerContains(TextContainer textContainer, String language, String... text) {
-        Optional<String> value = getTranslation(textContainer, language);
+    private boolean textContainerContains(TextContainer textContainer, List<String> languages, String... text) {
+        Optional<String> value = getTranslationForLanguage(textContainer, languages);
         if(value.isEmpty()) {
             return false;
         }
@@ -58,38 +67,42 @@ public class MetraService {
         return false;
     }
 
-    private Optional<String> getTranslation(TextContainer textContainer, String language) {
+    private Optional<String> getTranslationForLanguage(TextContainer textContainer, List<String> languages) {
+        if (textContainer == null ) {
+            return Optional.empty();
+        }
+
         for(Translation translation : textContainer.getTranslation()) {
-            if(translation.getLanguage().contains(language)) {
+            if (languages.contains(translation.getLanguage())) {
                 return Optional.of(translation.getText());
             }
         }
         return Optional.empty();
     }
 
-    private List<ServiceDisruptionAlert> createCanceledOrDelayedAlerts(MetraAlert alert) {
+    private List<ServiceDisruptionAlert> createServiceDisruptionAlerts(MetraAlert alert) {
         List<ServiceDisruptionAlert> createdAlerts = new ArrayList<>();
 
-        Optional<String> headerText = getTranslation(alert.getAlert().getHeaderText(), "en");
-        Optional<String> descText = getTranslation(alert.getAlert().getDescriptionText(), "en");
+        Optional<String> headerText = getTranslationForLanguage(alert.getAlert().getHeaderText(), List.of("en", "en-US"));
+        Optional<String> descText = getTranslationForLanguage(alert.getAlert().getDescriptionText(), List.of("en", "en-US"));
+        List<InformedEntity> entities = alert.getAlert().getInformedEntity();
 
-        Type type;
-        if (headerText.get().toLowerCase().contains("delay")) {
-            type = Type.DELAYED;
-        } else if (headerText.get().toLowerCase().contains("cancel")) {
-            type = Type.CANCELED;
-        } else if (headerText.get().toLowerCase().contains("not operate")) {
-            type = Type.CANCELED;
-        } else {
-            return createdAlerts;
+        if (CollectionUtils.isEmpty(entities)) {
+            // AlertForwardingService sends alerts to all departures when route is null
+            ServiceDisruptionAlert cdAlert = ServiceDisruptionAlert.builder()
+                    .route(null)
+                    .header(headerText.orElse(null))
+                    .description(descText.orElse(null))
+                    .build();
+            return List.of(cdAlert);
         }
 
-        for (InformedEntity entity : alert.getAlert().getInformedEntity()) {
-            Route route = Route.fromRouteId(entity.getRouteId());
+        for (InformedEntity entity : entities) {
+            String routeId = entity.getRouteId();
+            Route route = routeId == null ? null : Route.fromRouteId(routeId);
             ServiceDisruptionAlert cdAlert = ServiceDisruptionAlert.builder()
                     .route(route)
-                    .type(type)
-                    .header(headerText.get())
+                    .header(headerText.orElse(null))
                     .description(descText.orElse(null))
                     .build();
             createdAlerts.add(cdAlert);

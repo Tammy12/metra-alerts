@@ -28,7 +28,7 @@ public enum Route {
             return HC;
         } else if (routeIdUpperCase.equals("MD-N")) {
             return MDN;
-        } else if (routeIdUpperCase.equals("MDW")) {
+        } else if (routeIdUpperCase.equals("MD-W")) {
             return MDW;
         } else if (routeIdUpperCase.equals("ME")) {
             return ME;

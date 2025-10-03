@@ -1,7 +1,7 @@
 package com.example.metra_alerts.controller;
 
 import com.example.metra_alerts.dto.DepartureDto;
-import com.example.metra_alerts.dto.EmailAddressDto;
+import com.example.metra_alerts.dto.PhoneNumberDto;
 import com.example.metra_alerts.dto.UserDto;
 import com.example.metra_alerts.exception.UserNotFoundException;
 import com.example.metra_alerts.model.*;
@@ -41,6 +41,7 @@ public class UserControllerTests {
         // arrange
         UserDto dto = UserDto.builder()
                 .phoneNumber("+13121231234")
+                .email("noreply@baeldung.com")
                 .build();
         UserDto createdDto = dto.toBuilder().id(13).build();
         when(userService.createNewUser(dto)).thenReturn(createdDto);
@@ -58,7 +59,54 @@ public class UserControllerTests {
     public void testCreateNewUser_invalidPhoneNumber_statusBadRequest() {
         // arrange
         UserDto dto = UserDto.builder()
+                .email("noreply@baeldung.com")
                 .phoneNumber("6301231234")
+                .build();
+
+        // act
+        ResponseEntity<UserDto> response = testRestTemplate.postForEntity("/users", dto, UserDto.class);
+
+        // assert
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        verify(userService, never()).createNewUser(any());
+    }
+
+    @Test
+    public void testCreateNewUser_invalidEmail_statusBadRequest() {
+        // arrange
+        UserDto dto = UserDto.builder()
+                .email("huh")
+                .phoneNumber("+16301231234")
+                .build();
+
+        // act
+        ResponseEntity<UserDto> response = testRestTemplate.postForEntity("/users", dto, UserDto.class);
+
+        // assert
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        verify(userService, never()).createNewUser(any());
+    }
+
+    @Test
+    public void testCreateNewUser_missingPhoneNumber_statusBadRequest() {
+        // arrange
+        UserDto dto = UserDto.builder()
+                .email("noreply@baeldung.com")
+                .build();
+
+        // act
+        ResponseEntity<UserDto> response = testRestTemplate.postForEntity("/users", dto, UserDto.class);
+
+        // assert
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        verify(userService, never()).createNewUser(any());
+    }
+
+    @Test
+    public void testCreateNewUser_missingEmail_statusBadRequest() {
+        // arrange
+        UserDto dto = UserDto.builder()
+                .phoneNumber("+16301231234")
                 .build();
 
         // act
@@ -74,6 +122,7 @@ public class UserControllerTests {
         // arrange
         UserDto dto = UserDto.builder()
                 .id(12)
+                .email("noreply@baeldung.com")
                 .phoneNumber("3121231234")
                 .build();
         when(userService.getAllUsers()).thenReturn(List.of(dto));
@@ -93,6 +142,7 @@ public class UserControllerTests {
         // arrange
         UserDto userDto = UserDto.builder()
                 .id(14)
+                .email("noreply@baeldung.com")
                 .phoneNumber("3121231234")
                 .build();
         when(userService.getUserById(userDto.getId())).thenReturn(Optional.of(userDto));
@@ -140,19 +190,19 @@ public class UserControllerTests {
     public void testUpdatePhoneNumber() {
         // arrange
         Integer userId = 14;
-        EmailAddressDto phone = EmailAddressDto.builder()
-                .emailAddress("+16301231234")
+        PhoneNumberDto phone = PhoneNumberDto.builder()
+                .phoneNumber("+16301231234")
                 .build();
         UserDto expected = UserDto.builder()
                 .id(userId)
-                .phoneNumber(phone.getEmailAddress())
+                .phoneNumber(phone.getPhoneNumber())
                 .build();
         when(userService.updatePhoneNumber(userId, phone)).thenReturn(expected);
 
         // act
 
         URI url = UriComponentsBuilder.fromPath("/users/{id}/phone-number").build(Map.of("id", userId));
-        HttpEntity<EmailAddressDto> entity = new HttpEntity<>(phone);
+        HttpEntity<PhoneNumberDto> entity = new HttpEntity<>(phone);
         ResponseEntity<UserDto> response = testRestTemplate.exchange(url, HttpMethod.PATCH, entity, UserDto.class);
 
         // assert
@@ -165,14 +215,14 @@ public class UserControllerTests {
     public void testUpdatePhoneNumber_exception_statusNotFound() {
         // arrange
         Integer userId = 13;
-        EmailAddressDto phoneNumber = EmailAddressDto.builder()
-                .emailAddress("+13121231234")
+        PhoneNumberDto phoneNumber = PhoneNumberDto.builder()
+                .phoneNumber("+13121231234")
                 .build();
         when(userService.updatePhoneNumber(userId, phoneNumber)).thenThrow(UserNotFoundException.class);
 
         // act
         URI url = UriComponentsBuilder.fromPath("/users/{id}/phone-number").build(Map.of("id", userId));
-        HttpEntity<EmailAddressDto> entity = new HttpEntity<>(phoneNumber);
+        HttpEntity<PhoneNumberDto> entity = new HttpEntity<>(phoneNumber);
         ResponseEntity<UserDto> response = testRestTemplate.exchange(url, HttpMethod.PATCH, entity, UserDto.class);
 
         // assert
@@ -184,13 +234,13 @@ public class UserControllerTests {
     public void testUpdatePhoneNumber_badPhoneFormat_statusBadRequest() {
         // arrange
         Integer userId = 14;
-        EmailAddressDto phone = EmailAddressDto.builder()
-                .emailAddress("6301231234")
+        PhoneNumberDto phone = PhoneNumberDto.builder()
+                .phoneNumber("6301231234")
                 .build();
 
         // act
         URI url = UriComponentsBuilder.fromPath("/users/{id}/phone-number").build(Map.of("id", userId));
-        HttpEntity<EmailAddressDto> entity = new HttpEntity<>(phone);
+        HttpEntity<PhoneNumberDto> entity = new HttpEntity<>(phone);
         ResponseEntity<UserDto> response = testRestTemplate.exchange(url, HttpMethod.PATCH, entity, UserDto.class);
 
         // assert

@@ -1,6 +1,9 @@
 package com.example.metra_alerts.client.metra;
 
 import com.example.metra_alerts.client.metra.model.MetraAlert;
+import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpMethod;
@@ -13,28 +16,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service // comment: should this be a service?
-// COMMENT: use com.squareup.okhttp3:mockwebserver:5.1.0 for testing if you google it you'll find some tutorials
+@AllArgsConstructor
+@Slf4j
 public class MetraClient {
     private RestTemplate restTemplate;
-    private String url;
 
-    public MetraClient(
-            @Value("${metra.url}")String url,
-            RestTemplate restTemplate
-    ) {
-        this.url = url;
-        this.restTemplate = restTemplate;
-    }
-
-    public List<MetraAlert> getAllAlerts() {
+    public List<MetraAlert> getMetraAlerts() {
         try {
-            ResponseEntity<List<MetraAlert>> response = this.restTemplate.exchange(this.url + "/gtfs/alerts", HttpMethod.GET, null, new ParameterizedTypeReference<List<MetraAlert>>() {
+            ResponseEntity<List<MetraAlert>> response = this.restTemplate.exchange("/gtfs/alerts", HttpMethod.GET, null, new ParameterizedTypeReference<List<MetraAlert>>() {
             });
 
             return response.getBody();
         } catch (RestClientException e) {
-            System.out.println(e.getMessage());
-            // how to log?
+            log.error("Metra API request error: ", e);
             return new ArrayList<>();
         }
     }

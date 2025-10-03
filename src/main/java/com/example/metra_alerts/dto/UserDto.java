@@ -16,6 +16,7 @@ public class UserDto {
     @NotBlank
     @Email
     private String email;
+    @NotBlank
     @Pattern(regexp = "[+][1][0-9]{10}")
     private String phoneNumber;
 //    private List<Departure> departures = new ArrayList<>();

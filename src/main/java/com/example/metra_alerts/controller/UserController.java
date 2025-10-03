@@ -1,8 +1,9 @@
 package com.example.metra_alerts.controller;
 
+import com.example.metra_alerts.dto.EmailDto;
 import com.example.metra_alerts.exception.UserNotFoundException;
 import com.example.metra_alerts.dto.DepartureDto;
-import com.example.metra_alerts.dto.EmailAddressDto;
+import com.example.metra_alerts.dto.PhoneNumberDto;
 import com.example.metra_alerts.dto.UserDto;
 import com.example.metra_alerts.service.UserService;
 import lombok.AllArgsConstructor;
@@ -46,9 +47,19 @@ public class UserController {
     }
 
     @PatchMapping("/users/{id}/phone-number")
-    public ResponseEntity<UserDto> updatePhoneNumber(@PathVariable Integer id, @RequestBody @Validated EmailAddressDto phoneNumber) {
+    public ResponseEntity<UserDto> updatePhoneNumber(@PathVariable Integer id, @RequestBody @Validated PhoneNumberDto phoneNumber) {
         try {
             UserDto user = userService.updatePhoneNumber(id, phoneNumber);
+            return new ResponseEntity<>(user, HttpStatus.OK);
+        } catch (UserNotFoundException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
+        }
+    }
+
+    @PatchMapping("/users/{id}/email")
+    public ResponseEntity<UserDto> updateEmail(@PathVariable Integer id, @RequestBody @Validated EmailDto email) {
+        try {
+            UserDto user = userService.updateEmail(id, email);
             return new ResponseEntity<>(user, HttpStatus.OK);
         } catch (UserNotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);

@@ -1,7 +1,7 @@
 package com.example.metra_alerts.service;
 
 import com.example.metra_alerts.dto.DepartureDto;
-import com.example.metra_alerts.dto.EmailAddressDto;
+import com.example.metra_alerts.dto.PhoneNumberDto;
 import com.example.metra_alerts.dto.UserDto;
 import com.example.metra_alerts.exception.UserNotFoundException;
 import com.example.metra_alerts.model.*;
@@ -43,9 +43,11 @@ public class UserServiceTests {
     public void testCreateNewUser() {
         // arrange
         UserDto dto = UserDto.builder()
+                .email("noreply@baeldung.com")
                 .phoneNumber("6301123345")
                 .build();
         User toSave = User.builder()
+                .email(dto.getEmail())
                 .phoneNumber(dto.getPhoneNumber())
                 .build();
         User saved = toSave.toBuilder()
@@ -68,11 +70,13 @@ public class UserServiceTests {
         // arrange
         User user = User.builder()
                 .id(12)
+                .email("noreply@baeldung.com")
                 .phoneNumber("1231231234")
                 .build();
         when(userRepository.findAll()).thenReturn(List.of(user));
         UserDto dto = UserDto.builder()
                 .id(user.getId())
+                .email(user.getEmail())
                 .phoneNumber(user.getPhoneNumber())
                 .build();
 
@@ -90,10 +94,12 @@ public class UserServiceTests {
         Integer userId = 12;
         User user = User.builder()
                 .id(userId)
+                .email("noreply@baeldung.com")
                 .phoneNumber("1231231234")
                 .build();
         UserDto expected = UserDto.builder()
                 .id(userId)
+                .email(user.getEmail())
                 .phoneNumber(user.getPhoneNumber())
                 .build();
 
@@ -141,15 +147,15 @@ public class UserServiceTests {
     public void testUpdatePhoneNumber() {
         // arrange
         Integer userId = 14;
-        EmailAddressDto phoneNumber = EmailAddressDto.builder()
-                .emailAddress("+16121231234")
+        PhoneNumberDto phoneNumber = PhoneNumberDto.builder()
+                .phoneNumber("+16121231234")
                 .build();
         User user = User.builder()
                 .id(userId)
                 .phoneNumber("+13121231234")
                 .build();
         User expected = user.toBuilder()
-                .phoneNumber(phoneNumber.getEmailAddress())
+                .phoneNumber(phoneNumber.getPhoneNumber())
                 .build();
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
         when(userRepository.save(expected)).thenReturn(expected);
@@ -158,7 +164,7 @@ public class UserServiceTests {
         UserDto result = userService.updatePhoneNumber(userId, phoneNumber);
 
         // assert
-        assertThat(result.getPhoneNumber()).isEqualTo(phoneNumber.getEmailAddress());
+        assertThat(result.getPhoneNumber()).isEqualTo(phoneNumber.getPhoneNumber());
         verify(userRepository).findById(userId);
         verify(userRepository).save(expected);
     }
@@ -167,8 +173,8 @@ public class UserServiceTests {
     public void testUpdatePhoneNumber_userNotFound_throws() {
         // arrange
         Integer userId = 13;
-        EmailAddressDto phoneNumber = EmailAddressDto.builder()
-                .emailAddress("+16301231234")
+        PhoneNumberDto phoneNumber = PhoneNumberDto.builder()
+                .phoneNumber("+16301231234")
                 .build();
         when(userRepository.findById(userId)).thenThrow(UserNotFoundException.class);
 
@@ -190,6 +196,7 @@ public class UserServiceTests {
                 .build();
         User user = User.builder()
                 .id(userId)
+                .email("noreply@baeldung.com")
                 .phoneNumber("+16301231234")
                 .build();
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
@@ -245,6 +252,7 @@ public class UserServiceTests {
                 .build();
         User user = User.builder()
                 .id(14)
+                .email("noreply@baeldung.com")
                 .phoneNumber("+11231231234")
                 .build();
         DepartureDto expected = DepartureDto.builder()
