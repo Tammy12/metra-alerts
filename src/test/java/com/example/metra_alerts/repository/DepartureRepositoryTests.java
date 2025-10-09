@@ -51,6 +51,7 @@ public class DepartureRepositoryTests {
         // arrange
         User user = User.builder()
                 .phoneNumber("+11231231234")
+                .email("brownbear@example.com")
                 .build();
         User newUser = userRepository.save(user);
 
@@ -76,9 +77,11 @@ public class DepartureRepositoryTests {
         // arrange
         User user1 = User.builder()
                 .phoneNumber("+16306600198")
+                .email("redbird@example.com")
                 .build();
         User user2 = User.builder()
                 .phoneNumber("+13121231234")
+                .email("bluehorse@example.com")
                 .build();
         user1 = userRepository.save(user1);
         user2 = userRepository.save(user2);
@@ -123,6 +126,7 @@ public class DepartureRepositoryTests {
         // arrange
         User user = User.builder()
                 .phoneNumber("+13121231234")
+                .email("whitedog@example.com")
                 .build();
         user = userRepository.save(user);
 
@@ -156,6 +160,7 @@ public class DepartureRepositoryTests {
         // arrange
         User user = User.builder()
                 .phoneNumber("+13121231234")
+                .email("blacksheep@example.com")
                 .build();
         user = userRepository.save(user);
 
@@ -180,6 +185,7 @@ public class DepartureRepositoryTests {
         // arrange
         User user = User.builder()
                 .phoneNumber("+13121231234")
+                .email("goldfish@example.com")
                 .build();
         user = userRepository.save(user);
         Departure departure = Departure.builder()

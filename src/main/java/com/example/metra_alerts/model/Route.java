@@ -15,7 +15,8 @@ public enum Route {
     RI("RI"),
     UPN("UP-N"), //UP-N
     UPNW("UP-NW"), //UP-NW
-    UPW("UP-W") //UP-W
+    UPW("UP-W"), //UP-W
+    SWS("SWS")
     ;
 
     private final String routeId;

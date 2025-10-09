@@ -24,6 +24,7 @@ public class UserRepositoryTests {
         // arrange
         User user = User.builder()
                 .phoneNumber("3124567890")
+                .email("brownbear@example.com")
                 .build();
 
         // act
@@ -40,6 +41,7 @@ public class UserRepositoryTests {
         // arrange
         User user = User.builder()
                 .phoneNumber("6301231234")
+                .email("redbird@example.com")
                 .build();
         User savedUser = userRepository.save(user);
 
@@ -49,6 +51,7 @@ public class UserRepositoryTests {
         User updatedUserInfo = User.builder()
                 .id(savedUser.getId())
                 .phoneNumber("6121231234")
+                .email("yellowduck@example.com")
                 .build();
 
         // act
@@ -58,6 +61,7 @@ public class UserRepositoryTests {
         Optional<User> result = userRepository.findById(savedUser.getId());
         assertThat(result).isPresent();
         assertThat(result.get().getPhoneNumber()).isEqualTo("6121231234");
+        assertThat(result.get().getEmail()).isEqualTo("yellowduck@example.com");
     }
 
     @Test
@@ -65,6 +69,7 @@ public class UserRepositoryTests {
         // arrange
         User user = User.builder()
                 .phoneNumber("3121234567")
+                .email("greenfrog@example.com")
                 .build();
         User newUser = userRepository.save(user);
 
@@ -81,6 +86,7 @@ public class UserRepositoryTests {
         // arrange
         User user = User.builder()
                 .phoneNumber("6301231234")
+                .email("purplecat@example.com")
                 .build();
         User newUser = userRepository.save(user);
         Departure departure1 = Departure.builder()

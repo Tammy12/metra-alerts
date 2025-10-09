@@ -23,6 +23,7 @@ public class Departure {
     @Column(name = "user_id")
     private Integer userId;
     @Column(name = "route")
+    @Enumerated(EnumType.STRING)
     private Route route;
     @Column(name = "time")
     private LocalTime time;
