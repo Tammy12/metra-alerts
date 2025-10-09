@@ -37,6 +37,7 @@ public class AlertForwardingService {
 
         resetAlerts(allDepartures, now);
 
+
         for (Departure departure : allDepartures) {
             if (isUpcomingDeparture(departure, now) && !departure.getAlerted()) {
                 List<ServiceDisruptionAlert> alertsToSend = getAllAlertsOnRoute(departure, currentAlerts);
@@ -46,9 +47,11 @@ public class AlertForwardingService {
                         if (user.isEmpty()) {
                             log.info("Could not send alert: User " + departure.getUserId() + " not found for Departure " + departure.getId());
                         } else {
-                            emailService.send(user.get().getEmail(), departure.getRoute(), alert.getHeader(), alert.getDescription());
-                            departure.setAlerted(true);
-                            departureRepository.save(departure);
+                            boolean emailSent = emailService.send(user.get().getEmail(), departure.getRoute(), alert.getHeader(), alert.getDescription());
+                            if (emailSent) {
+                                departure.setAlerted(true);
+                                departureRepository.save(departure);
+                            }
                         }
                     }
                 }

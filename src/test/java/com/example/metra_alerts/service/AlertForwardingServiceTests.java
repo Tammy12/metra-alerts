@@ -358,6 +358,7 @@ public class AlertForwardingServiceTests {
                 .phoneNumber("+16301231234")
                 .build();
         when(userRepository.findById(22)).thenReturn(Optional.of(user));
+        when(emailService.send(any(), any(), any(), any())).thenReturn(true);
 
         // act
         alertForwardingService.sendAlerts();
@@ -407,6 +408,7 @@ public class AlertForwardingServiceTests {
                 .phoneNumber("+16301231234")
                 .build();
         when(userRepository.findById(22)).thenReturn(Optional.of(user));
+        when(emailService.send(any(), any(), any(), any())).thenReturn(true);
 
         // act
         alertForwardingService.sendAlerts();
@@ -455,6 +457,7 @@ public class AlertForwardingServiceTests {
                 .phoneNumber("+16301231234")
                 .build();
         when(userRepository.findById(22)).thenReturn(Optional.of(user));
+        when(emailService.send(any(), any(), any(), any())).thenReturn(true);
 
         // act
         alertForwardingService.sendAlerts();

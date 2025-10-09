@@ -18,21 +18,24 @@ public class EmailService {
 
     public EmailService(
             JavaMailSender javaMailSender,
-            @Value("${email:from}")String fromEmail) {
+            @Value("${email.from}")String fromEmail) {
         this.emailSender = javaMailSender;
         this.fromEmail = fromEmail;
     }
 
-    public void send(String recipient, Route route, String alertHeader, String alertDesc) {
+    public boolean send(String recipient, Route route, String alertHeader, String alertDesc) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(recipient);
         message.setFrom(fromEmail);
         message.setSubject("Metra Alerts: Service Disruption for " + route.getRouteId());
         message.setText(alertHeader + "\n\n" + alertDesc);
+        log.info("fromEmail is: " + fromEmail);
         try {
             emailSender.send(message); // don't i need to await or something?
+            return true;
         } catch (MailException e) {
             log.error("Error on sending email: ", e);
+            return false;
         }
 
     }
