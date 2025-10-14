@@ -5,6 +5,8 @@ import com.example.metra_alerts.exception.UserNotFoundException;
 import com.example.metra_alerts.dto.DepartureDto;
 import com.example.metra_alerts.dto.PhoneNumberDto;
 import com.example.metra_alerts.dto.UserDto;
+import com.example.metra_alerts.model.Route;
+import com.example.metra_alerts.service.EmailService;
 import com.example.metra_alerts.service.UserService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -19,6 +21,7 @@ import java.util.List;
 @AllArgsConstructor
 public class UserController {
     private UserService userService;
+    private EmailService emailService;
 
     @PostMapping("/users")
     public ResponseEntity<UserDto> createNewUser(@RequestBody @Validated UserDto user) {
@@ -38,6 +41,13 @@ public class UserController {
         return userService.getUserById(id)
                 .map(ResponseEntity::ok)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+    }
+
+    @PostMapping("/users/{id}/send-email")
+    public ResponseEntity<Void> sendEmail(@PathVariable Integer id) {
+        userService.getUserById(id)
+                .ifPresent(user -> emailService.send(user.getEmail(), Route.UPN, "some alert header", "some alert description"));
+        return ResponseEntity.accepted().build();
     }
 
     @DeleteMapping("/users/{id}")
