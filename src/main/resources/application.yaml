@@ -22,3 +22,5 @@ metra:
   password: test_password
 email:
   from: dev@localhost
+openai:
+  baseUrl: https://api.openai.com/v1

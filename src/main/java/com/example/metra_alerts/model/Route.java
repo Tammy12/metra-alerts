@@ -16,7 +16,8 @@ public enum Route {
     UPN("UP-N"), //UP-N
     UPNW("UP-NW"), //UP-NW
     UPW("UP-W"), //UP-W
-    SWS("SWS")
+    SWS("SWS"),
+    NCS("NCS")
     ;
 
     private final String routeId;
@@ -41,6 +42,10 @@ public enum Route {
             return UPNW;
         } else if (routeIdUpperCase.equals("UP-W")) {
             return UPW;
+        } else if (routeIdUpperCase.equals("SWS")) {
+            return SWS;
+        } else if (routeIdUpperCase.equals("NCS")) {
+            return NCS;
         } else {
             return null;
         }

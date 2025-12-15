@@ -1,6 +1,7 @@
 package com.example.metra_alerts.service;
 
 import com.example.metra_alerts.client.metra.MetraService;
+import com.example.metra_alerts.client.openai.OpenAIService;
 import com.example.metra_alerts.model.ServiceDisruptionAlert;
 import com.example.metra_alerts.model.Departure;
 import com.example.metra_alerts.model.Route;
@@ -31,6 +32,8 @@ public class AlertForwardingServiceTests {
     private EmailService emailService;
     @Mock
     private CurrentTimeService currentTimeService;
+    @Mock
+    private OpenAIService openAIService;
     @InjectMocks
     private AlertForwardingService alertForwardingService;
 
@@ -359,6 +362,7 @@ public class AlertForwardingServiceTests {
                 .build();
         when(userRepository.findById(22)).thenReturn(Optional.of(user));
         when(emailService.send(any(), any(), any(), any())).thenReturn(true);
+        when(openAIService.alertCurrentlyInactive(any(), any())).thenReturn(false);
 
         // act
         alertForwardingService.sendAlerts();
@@ -409,6 +413,7 @@ public class AlertForwardingServiceTests {
                 .build();
         when(userRepository.findById(22)).thenReturn(Optional.of(user));
         when(emailService.send(any(), any(), any(), any())).thenReturn(true);
+        when(openAIService.alertCurrentlyInactive(any(), any())).thenReturn(false);
 
         // act
         alertForwardingService.sendAlerts();
@@ -458,6 +463,7 @@ public class AlertForwardingServiceTests {
                 .build();
         when(userRepository.findById(22)).thenReturn(Optional.of(user));
         when(emailService.send(any(), any(), any(), any())).thenReturn(true);
+        when(openAIService.alertCurrentlyInactive(any(), any())).thenReturn(false);
 
         // act
         alertForwardingService.sendAlerts();
@@ -557,6 +563,7 @@ public class AlertForwardingServiceTests {
                 .alerted(false)
                 .build();
         when(departureRepository.findAll()).thenReturn(List.of(departure1, departure2));
+        when(openAIService.alertCurrentlyInactive(any(), any())).thenReturn(false);
 
         // act
         alertForwardingService.sendAlerts();

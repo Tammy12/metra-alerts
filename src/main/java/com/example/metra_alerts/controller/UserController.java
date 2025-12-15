@@ -1,5 +1,6 @@
 package com.example.metra_alerts.controller;
 
+import com.example.metra_alerts.client.openai.OpenAIService;
 import com.example.metra_alerts.dto.EmailDto;
 import com.example.metra_alerts.exception.UserNotFoundException;
 import com.example.metra_alerts.dto.DepartureDto;
@@ -22,6 +23,14 @@ import java.util.List;
 public class UserController {
     private UserService userService;
     private EmailService emailService;
+    private OpenAIService openAIService;
+
+    @GetMapping("/openai")
+    public ResponseEntity<String> testAI() {
+        String result = openAIService.alertCurrentlyInactive("Metra Alert MD-N - Forest Glen Station Rehabilitation",
+                "Beginning Wednesday, October 22, the north half of Platform 1 (inbound platform) will be closed for rehabilitation until the end of November.\n\nPassengers must use the south half of Platform 1 to board the trains.").toString();
+        return new ResponseEntity<>(result, HttpStatus.OK);
+    }
 
     @PostMapping("/users")
     public ResponseEntity<UserDto> createNewUser(@RequestBody @Validated UserDto user) {
